@@ -382,6 +382,10 @@ const convertCanonicalEvent = (
     );
   }
 
+  const meetingLink = resolveIcsMeetingLink(event);
+  const hasPlaceholderLocation = !event.location
+    || /^(microsoft\s+)?teams\s+meeting$/i.test(event.location.trim());
+
   return {
     ...availability && { availability },
     description: event.description,
@@ -389,8 +393,8 @@ const convertCanonicalEvent = (
     exceptionDates,
     recurrenceId: event.recurrenceId?.value?.date,
     isAllDay: event.start.type === "DATE",
-    location: event.location,
-    meetingLink: resolveIcsMeetingLink(event),
+    location: meetingLink && hasPlaceholderLocation ? meetingLink : event.location,
+    meetingLink,
     ...(recurrenceDuration && { recurrenceDuration }),
     recurrenceRule: event.recurrenceRule,
     ...isTentativeEvent(event) && { sourceEventType: "tentative" as const },
